@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ai Mods</title>
+<script src="https://unpkg.com/feather-icons"></script>
+<style>
+  :root {
+    --bg: #0f1117; --bg2: #161a24; --bg3: #1e2333;
+    --border: #262b38; --border2: #2e3548;
+    --text: #e6e8ee; --text2: #9aa2b8; --text3: #7a8195;
+    --accent: #4a6cf7; --accent2: #7c9cff; --accentHover: #3a5ce0;
+    --danger: #ff6b6b; --shadow: 0 8px 24px rgba(0,0,0,.4);
+    --radius: 14px;
+    --theme-speed: 5s;
+  }
+  [data-theme="light"] {
+    --bg: #f4f6fb; --bg2: #ffffff; --bg3: #eef1f8;
+    --border: #e2e6ef; --border2: #d4dae6;
+    --text: #1a1f2e; --text2: #5a6478; --text3: #8a93a8;
+    --accent: #4a6cf7; --accent2: #3454d0; --accentHover: #3a5ce0;
+    --danger: #e03e3e; --shadow: 0 8px 24px rgba(30,40,80,.12);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, "Segoe UI", Arial, sans-serif; -webkit-tap-highlight-color: transparent; }
+  *:focus { outline: none; }
+  html, body { transition: background var(--theme-speed) ease, color var(--theme-speed) ease; }
+  body { background: var(--bg); color: var(--text); min-height: 100vh; }
+  header, .card, .tabs, input, textarea, select, button, .meta span, .empty, .sidebar, .overlay, .comment, .comment-form {
+    transition: background var(--theme-speed) ease, color var(--theme-speed) ease, border-color var(--theme-speed) ease, box-shadow var(--theme-speed) ease;
+  }
+  svg { stroke: currentColor; }
+
+  header { background: var(--bg2); padding: 12px 24px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 20; }
+  .header-left { display: flex; align-items: center; gap: 12px; }
+  header h1 { font-size: 18px; color: var(--accent2); display: flex; align-items: center; gap: 8px; letter-spacing: .3px; }
+  .header-right { display: flex; gap: 10px; align-items: center; }
+  #userBox { font-size: 14px; display: flex; gap: 10px; align-items: center; }
+  #userName { color: var(--text2); }
+
+  button {
+    background: var(--bg3); color: var(--text); border: 1px solid var(--border2);
+    padding: 9px 16px; border-radius: 10px; cursor: pointer; font-size: 14px;
+    font-weight: 500; display: inline-flex; align-items: center; justify-content: center;
+    gap: 8px; transition: background .18s ease, transform .18s ease, color .18s ease, border-color .18s ease;
+    -webkit-appearance: none; appearance: none; -webkit-tap-highlight-color: transparent;
+    outline: none; user-select: none;
+  }
+  button:focus, button:focus-visible, button:active { outline: none; box-shadow: none; -webkit-tap-highlight-color: transparent; }
+  button:hover { background: var(--border2); transform: translateY(-1px); }
+  button:active { transform: translateY(0); }
+  button.primary { background: linear-gradient(135deg, var(--accent), var(--accent2)); border: none; color: #fff; box-shadow: 0 4px 14px rgba(74,108,247,.35); }
+  button.primary:hover { background: linear-gradient(135deg, var(--accentHover), var(--accent)); box-shadow: 0 6px 18px rgba(74,108,247,.45); }
+  button.primary:disabled { opacity: .6; cursor: wait; transform: none; }
+  .icon-btn { width: 42px; height: 42px; padding: 0; border-radius: 10px; display: flex; align-items: center; justify-content: center; background: var(--bg3); flex-shrink: 0; }
+  a { -webkit-tap-highlight-color: transparent; outline: none; }
+
+  main { max-width: 920px; margin: 0 auto; padding: 24px 20px 60px; }
+
+  .overlay { position: fixed; inset: 0; background: rgba(0,0,0,.5); opacity: 0; pointer-events: none; z-index: 30; transition: opacity .3s ease; }
+  .overlay.show { opacity: 1; pointer-events: auto; }
+  .sidebar { position: fixed; top: 0; left: 0; bottom: 0; width: 260px; background: var(--bg2); border-right: 1px solid var(--border); z-index: 40; padding: 20px 14px; transform: translateX(-100%); transition: transform .3s ease; display: flex; flex-direction: column; gap: 6px; box-shadow: 4px 0 24px rgba(0,0,0,.2); }
+  .sidebar.open { transform: translateX(0); }
+  .sidebar h2 { font-size: 15px; color: var(--text3); text-transform: uppercase; letter-spacing: 1px; padding: 8px 12px 14px; font-weight: 700; }
+  .sidebar button { width: 100%; justify-content: flex-start; border: none; background: transparent; padding: 12px 14px; font-weight: 600; color: var(--text2); border-radius: 10px; text-align: left; }
+  .sidebar button:hover { background: var(--bg3); color: var(--text); transform: none; }
+  .sidebar button.active { background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #fff; box-shadow: 0 4px 14px rgba(74,108,247,.35); }
+  .sidebar .spacer { flex: 1; }
+  .sidebar .logout { color: var(--danger); }
+  .sidebar .logout:hover { background: rgba(255,107,107,.12); color: var(--danger); }
+
+  .card { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; margin-bottom: 16px; box-shadow: var(--shadow); transition: transform .2s, box-shadow .2s, border-color .2s, background var(--theme-speed) ease, color var(--theme-speed) ease; }
+  .card:hover { transform: translateY(-2px); border-color: var(--accent); box-shadow: 0 12px 32px rgba(74,108,247,.18); }
+  .card h3 { font-size: 17px; margin-bottom: 10px; color: var(--accent2); font-weight: 700; line-height: 1.4; }
+  .card p { font-size: 14px; color: var(--text2); line-height: 1.6; white-space: pre-wrap; }
+
+  .meta { font-size: 12px; color: var(--text3); margin-top: 14px; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .meta span { background: var(--bg3); padding: 5px 11px; border-radius: 20px; display: inline-flex; align-items: center; gap: 5px; }
+  .meta svg { width: 13px; height: 13px; }
+  .badge-owner { background: linear-gradient(135deg, #f5b301, #ff8a00) !important; color: #fff !important; font-weight: 700; }
+  .actions { display: flex; gap: 8px; margin-top: 16px; flex-wrap: wrap; }
+  .actions button { padding: 8px 14px; font-size: 13px; }
+  .actions svg { width: 15px; height: 15px; }
+  .liked { color: var(--accent2) !important; border-color: var(--accent) !important; background: rgba(74,108,247,.12) !important; }
+
+  .comments { margin-top: 16px; border-top: 1px solid var(--border); padding-top: 14px; }
+  .comments-title { font-size: 13px; color: var(--text2); font-weight: 700; display: flex; align-items: center; gap: 6px; margin-bottom: 12px; }
+  .comments-title svg { width: 15px; height: 15px; }
+  .comment { background: var(--bg3); border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; font-size: 13px; line-height: 1.5; }
+  .comment-author { color: var(--accent2); font-weight: 700; margin-bottom: 4px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .comment-date { color: var(--text3); font-size: 11px; font-weight: 500; }
+  .comment-text { color: var(--text2); white-space: pre-wrap; }
+  .comment-form { display: flex; gap: 8px; margin-top: 10px; }
+  .comment-form input { margin-bottom: 0; flex: 1; }
+  .comment-form button { padding: 10px 14px; flex-shrink: 0; }
+  .comment-form svg { width: 16px; height: 16px; }
+  .no-comments { font-size: 13px; color: var(--text3); font-style: italic; margin-bottom: 8px; }
+
+  input, textarea, select { width: 100%; background: var(--bg); border: 1px solid var(--border2); color: var(--text); padding: 12px 14px; border-radius: 10px; font-size: 14px; margin-bottom: 14px; font-family: inherit; transition: border-color .2s, box-shadow .2s, background var(--theme-speed) ease, color var(--theme-speed) ease; -webkit-appearance: none; appearance: none; -webkit-tap-highlight-color: transparent; }
+  input:focus, textarea:focus, select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(74,108,247,.2); }
+  textarea { min-height: 130px; resize: vertical; line-height: 1.5; }
+  label { font-size: 13px; color: var(--text2); display: flex; align-items: center; gap: 6px; margin-bottom: 6px; font-weight: 600; }
+  label svg { width: 14px; height: 14px; }
+
+  .auth { max-width: 400px; margin: 70px auto; animation: fadeUp .4s ease; }
+  .auth .card { padding: 28px; }
+  .auth h3 { font-size: 22px; text-align: center; margin-bottom: 22px; color: var(--text); display: flex; align-items: center; justify-content: center; gap: 8px; }
+
+  .hidden { display: none !important; }
+  .empty { color: var(--text3); font-size: 14px; padding: 50px 20px; text-align: center; background: var(--bg2); border-radius: var(--radius); border: 1px dashed var(--border2); }
+  .empty svg { width: 36px; height: 36px; display: block; margin: 0 auto 12px; opacity: .5; }
+
+  .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(20px); background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #fff; padding: 12px 22px; border-radius: 12px; font-size: 14px; font-weight: 600; opacity: 0; transition: .3s; pointer-events: none; box-shadow: 0 8px 24px rgba(74,108,247,.45); z-index: 100; display: flex; align-items: center; gap: 8px; }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  .toast svg { width: 16px; height: 16px; }
+
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+  #appScreen { animation: fadeUp .3s ease; }
+
+  ::-webkit-scrollbar { width: 10px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 6px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+
+  @media (max-width: 600px) {
+    header { padding: 10px 14px; }
+    header h1 { font-size: 16px; }
+    main { padding: 16px 12px 50px; }
+    .card { padding: 16px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-left">
+    <button class="icon-btn" id="menuBtn" title="Меню"><i data-feather="menu"></i></button>
+    <h1><i data-feather="cpu"></i> Ai Mods</h1>
+  </div>
+  <div class="header-right">
+    <div id="userBox"><span id="userName"></span></div>
+    <button class="icon-btn" id="themeBtn" title="Сменить тему"><i data-feather="moon"></i></button>
+  </div>
+</header>
+
+<div class="overlay" id="overlay"></div>
+<aside class="sidebar" id="sidebar">
+  <h2>Меню</h2>
+  <button data-tab="mods" class="active"><i data-feather="globe"></i> Моды</button>
+  <button data-tab="mine"><i data-feather="folder"></i> Мои моды</button>
+  <button data-tab="create"><i data-feather="plus-circle"></i> Создать мод</button>
+  <div class="spacer"></div>
+  <button id="logoutBtn" class="logout hidden"><i data-feather="log-out"></i> Выйти</button>
+</aside>
+
+<main>
+  <div id="authScreen" class="auth">
+    <div class="card">
+      <h3 id="authTitle"><i data-feather="user-plus"></i> Регистрация</h3>
+      <label><i data-feather="user"></i> Имя</label>
+      <input id="authName" placeholder="Ваше имя" autocomplete="username">
+      <label><i data-feather="lock"></i> Пароль</label>
+      <input id="authPass" type="password" placeholder="Пароль" autocomplete="current-password">
+      <button class="primary" id="authBtn" style="width:100%;padding:12px"><i data-feather="log-in"></i> Зарегистрироваться</button>
+      <p style="margin-top:16px;font-size:13px;text-align:center">
+        <a href="#" id="switchAuth" style="color:var(--accent2);text-decoration:none;font-weight:600">Уже есть аккаунт? Войти</a>
+      </p>
+    </div>
+  </div>
+
+  <div id="appScreen" class="hidden">
+    <div id="tab-mods"><div id="modsList"></div></div>
+    <div id="tab-mine" class="hidden"><div id="mineList"></div></div>
+    <div id="tab-create" class="hidden">
+      <div class="card">
+        <h3><i data-feather="zap"></i> Создать новый мод</h3>
+        <label><i data-feather="file-text"></i> Текст мода (можно на русском — переведётся на английский)</label>
+        <textarea id="modText" placeholder="Опишите ваш мод..."></textarea>
+        <label><i data-feather="cpu"></i> Нейросеть</label>
+        <select id="modAI">
+          <option>ChatGPT</option><option>Deepseek</option><option>Claude</option><option>Groq</option>
+        </select>
+        <button class="primary" id="publishBtn" style="width:100%;padding:13px"><i data-feather="send"></i> Опубликовать мод</button>
+      </div>
+    </div>
+  </div>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAnalytics } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-analytics.js";
+import {
+  getFirestore, collection, doc, getDoc, getDocs, setDoc, addDoc, updateDoc,
+  deleteDoc, query, orderBy, arrayUnion, arrayRemove, increment, serverTimestamp
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyBxh2J83l_3xsRbaCV0M4vUklPMTLBvsF0",
+  authDomain: "ai-mods-ed592.firebaseapp.com",
+  projectId: "ai-mods-ed592",
+  storageBucket: "ai-mods-ed592.firebasestorage.app",
+  messagingSenderId: "997145722783",
+  appId: "1:997145722783:web:daaff797b1e25efebac7aa",
+  measurementId: "G-ZNMKHCLXRN"
+};
+const app = initializeApp(firebaseConfig);
+const analytics = getAnalytics(app);
+const db = getFirestore(app);
+
+/* ============ ИКОНКИ / ТЕМА / МЕНЮ ============ */
+function refreshIcons() { if (window.feather) feather.replace(); }
+const themeBtn = document.getElementById('themeBtn');
+function applyTheme(t) {
+  document.documentElement.setAttribute('data-theme', t);
+  themeBtn.innerHTML = `<i data-feather="${t === 'dark' ? 'moon' : 'sun'}"></i>`;
+  localStorage.setItem('ms_theme', t);
+  refreshIcons();
+}
+themeBtn.addEventListener('click', () => {
+  const cur = document.documentElement.getAttribute('data-theme');
+  applyTheme(cur === 'dark' ? 'light' : 'dark');
+});
+applyTheme(localStorage.getItem('ms_theme') || 'dark');
+
+const sidebar = document.getElementById('sidebar');
+const overlay = document.getElementById('overlay');
+const menuBtn = document.getElementById('menuBtn');
+function openMenu() { sidebar.classList.add('open'); overlay.classList.add('show'); }
+function closeMenu() { sidebar.classList.remove('open'); overlay.classList.remove('show'); }
+menuBtn.addEventListener('click', () => sidebar.classList.contains('open') ? closeMenu() : openMenu());
+overlay.addEventListener('click', closeMenu);
+
+/* ============ УТИЛИТЫ ============ */
+function toast(msg, icon = 'check-circle') {
+  const t = document.getElementById('toast');
+  t.innerHTML = `<i data-feather="${icon}"></i> ${msg}`;
+  refreshIcons();
+  t.classList.add('show');
+  clearTimeout(t._timer);
+  t._timer = setTimeout(() => t.classList.remove('show'), 2200);
+}
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+async function translateToEnglish(text) {
+  if (!/[а-яА-ЯёЁ]/.test(text)) return text;
+  try {
+    const url = 'https://api.mymemory.translated.net/get?q=' + encodeURIComponent(text.slice(0, 500)) + '&langpair=ru|en';
+    const res = await fetch(url);
+    const data = await res.json();
+    if (data?.responseData?.translatedText) return data.responseData.translatedText;
+  } catch (e) {}
+  return text;
+}
+
+/* ============ СОСТОЯНИЕ ============ */
+let currentUser = null; // { name, owner }
+const sessionName = localStorage.getItem('ms_session');
+const usersCol = collection(db, 'users');
+const modsCol = collection(db, 'mods');
+
+/* ============ ВЛАДЕЛЕЦ (создаём при первом запуске) ============ */
+async function ensureOwner() {
+  const ownerRef = doc(db, 'users', 'Форст');
+  const snap = await getDoc(ownerRef);
+  if (!snap.exists()) {
+    await setDoc(ownerRef, {
+      name: 'Форст',
+      pass: 'admin09',
+      owner: true,
+      likes: [],
+      created: Date.now()
+    });
+  }
+}
+
+/* ============ АВТОРИЗАЦИЯ ============ */
+let authMode = 'register';
+function renderAuth() {
+  document.getElementById('authTitle').innerHTML =
+    `<i data-feather="${authMode === 'register' ? 'user-plus' : 'log-in'}"></i> ` +
+    (authMode === 'register' ? 'Регистрация' : 'Вход');
+  document.getElementById('authBtn').innerHTML =
+    `<i data-feather="${authMode === 'register' ? 'user-plus' : 'log-in'}"></i> ` +
+    (authMode === 'register' ? 'Зарегистрироваться' : 'Войти');
+  document.getElementById('switchAuth').textContent =
+    authMode === 'register' ? 'Уже есть аккаунт? Войти' : 'Нет аккаунта? Зарегистрироваться';
+  refreshIcons();
+}
+document.getElementById('switchAuth').addEventListener('click', e => {
+  e.preventDefault();
+  authMode = authMode === 'register' ? 'login' : 'register';
+  renderAuth();
+});
+
+document.getElementById('authBtn').addEventListener('click', async () => {
+  const name = document.getElementById('authName').value.trim();
+  const pass = document.getElementById('authPass').value;
+  if (!name || !pass) return toast('Введите имя и пароль', 'alert-circle');
+
+  await ensureOwner(); // гарантируем, что владелец существует
+
+  const userRef = doc(db, 'users', name);
+  const snap = await getDoc(userRef);
+
+  if (authMode === 'register') {
+    if (snap.exists()) return toast('Такое имя уже занято', 'alert-triangle');
+    await setDoc(userRef, {
+      name, pass, owner: false, likes: [], created: Date.now()
+    });
+    currentUser = { name, owner: false };
+    localStorage.setItem('ms_session', name);
+    toast('Регистрация успешна', 'check-circle');
+  } else {
+    if (!snap.exists()) return toast('Неверное имя или пароль', 'x-circle');
+    const data = snap.data();
+    if (data.pass !== pass) return toast('Неверное имя или пароль', 'x-circle');
+    currentUser = { name, owner: !!data.owner };
+    localStorage.setItem('ms_session', name);
+    toast('Вы вошли', 'check-circle');
+  }
+  initApp();
+});
+
+document.getElementById('logoutBtn').addEventListener('click', () => {
+  currentUser = null;
+  localStorage.removeItem('ms_session');
+  closeMenu();
+  initApp();
+});
+
+/* ============ ВОССТАНОВЛЕНИЕ СЕССИИ ============ */
+async function restoreSession() {
+  if (!sessionName) return;
+  await ensureOwner();
+  const snap = await getDoc(doc(db, 'users', sessionName));
+  if (snap.exists()) {
+    currentUser = { name: sessionName, owner: !!snap.data().owner };
+  }
+}
+
+/* ============ ИНТЕРФЕЙС ============ */
+async function initApp() {
+  const logged = !!currentUser;
+  document.getElementById('authScreen').classList.toggle('hidden', logged);
+  document.getElementById('appScreen').classList.toggle('hidden', !logged);
+  document.getElementById('logoutBtn').classList.toggle('hidden', !logged);
+  document.getElementById('userName').textContent = logged
+    ? (currentUser.owner ? '👑 ' + currentUser.name : currentUser.name)
+    : '';
+  renderAuth();
+  if (logged) { await renderMods(); await renderMine(); }
+  refreshIcons();
+}
+
+document.querySelectorAll('.sidebar button[data-tab]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.sidebar button[data-tab]').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    ['mods','mine','create'].forEach(t =>
+      document.getElementById('tab-' + t).classList.toggle('hidden', t !== btn.dataset.tab));
+    closeMenu();
+  });
+});
+
+/* ============ РЕНДЕР МОДОВ ============ */
+async function fetchMods() {
+  const q = query(modsCol, orderBy('created', 'desc'));
+  const snap = await getDocs(q);
+  const arr = [];
+  snap.forEach(d => arr.push({ id: d.id, ...d.data() }));
+  return arr;
+}
+
+async function renderMods() {
+  const list = document.getElementById('modsList');
+  const mods = await fetchMods();
+  if (!mods.length) {
+    list.innerHTML = '<div class="empty"><i data-feather="inbox"></i>Пока нет модов. Создайте первый!</div>';
+    refreshIcons(); return;
+  }
+  list.innerHTML = mods.map(m => modCard(m, false)).join('');
+  bindCardActions();
+  refreshIcons();
+}
+
+async function renderMine() {
+  const list = document.getElementById('mineList');
+  const mods = (await fetchMods()).filter(m => m.author === currentUser.name);
+  if (!mods.length) {
+    list.innerHTML = '<div class="empty"><i data-feather="folder"></i>Вы ещё не создали ни одного мода.</div>';
+    refreshIcons(); return;
+  }
+  list.innerHTML = mods.map(m => modCard(m, true)).join('');
+  bindCardActions();
+  refreshIcons();
+}
+
+function modCard(m, own) {
+  const date = m.created ? new Date(m.created).toLocaleString('ru-RU') : '';
+  const liked = Array.isArray(m.likedBy) && m.likedBy.includes(currentUser.name);
+  const comments = (m.comments || []).map(c => {
+    const cdate = c.created ? new Date(c.created).toLocaleString('ru-RU') : '';
+    const ownerMark = c.author === 'Форст' ? ' <span class="badge-owner" style="padding:1px 6px;border-radius:6px;font-size:10px">OWNER</span>' : '';
+    return `<div class="comment">
+      <div class="comment-author">${esc(c.author)}${ownerMark} <span class="comment-date">${cdate}</span></div>
+      <div class="comment-text">${esc(c.text)}</div>
+    </div>`;
+  }).join('') || '<div class="no-comments">Комментариев пока нет.</div>';
+
+  const ownerBadge = m.author === 'Форст'
+    ? ' <span class="badge-owner" style="padding:1px 6px;border-radius:6px;font-size:10px;margin-left:4px">OWNER</span>'
+    : '';
+
+  return `
+    <div class="card">
+      <h3>${esc(m.title || 'Мод')}${ownerBadge}</h3>
+      <p>${esc(m.text)}</p>
+      <div class="meta">
+        <span><i data-feather="user"></i>${esc(m.author)}</span>
+        <span><i data-feather="cpu"></i>${esc(m.ai)}</span>
+        <span><i data-feather="clock"></i>${date}</span>
+        <span><i data-feather="heart"></i>${m.likes || 0}</span>
+        <span><i data-feather="message-circle"></i>${(m.comments || []).length}</span>
+      </div>
+      <div class="actions">
+        <button data-like="${m.id}" class="${liked ? 'liked' : ''}">
+          <i data-feather="heart"></i> ${liked ? 'Вам нравится' : 'Нравится'}
+        </button>
+        <button data-copy="${m.id}"><i data-feather="copy"></i> Скопировать</button>
+        ${own ? `<button data-del="${m.id}" style="color:var(--danger)"><i data-feather="trash-2"></i> Удалить</button>` : ''}
+      </div>
+      <div class="comments">
+        <div class="comments-title"><i data-feather="message-circle"></i> Комментарии (${(m.comments || []).length})</div>
+        <div class="comments-list">${comments}</div>
+        <div class="comment-form">
+          <input id="comment-input-${m.id}" placeholder="Написать комментарий...">
+          <button class="primary" data-comment="${m.id}"><i data-feather="send"></i></button>
+        </div>
+      </div>
+    </div>`;
+}
+
+function bindCardActions() {
+  document.querySelectorAll('[data-like]').forEach(b => {
+    b.onclick = async () => {
+      const id = b.dataset.like;
+      const ref = doc(db, 'mods', id);
+      const snap = await getDoc(ref);
+      if (!snap.exists()) return;
+      const data = snap.data();
+      const likedBy = Array.isArray(data.likedBy) ? data.likedBy : [];
+      if (likedBy.includes(currentUser.name)) {
+        await updateDoc(ref, { likedBy: arrayRemove(currentUser.name), likes: increment(-1) });
+        toast('Лайк убран', 'heart');
+      } else {
+        await updateDoc(ref, { likedBy: arrayUnion(currentUser.name), likes: increment(1) });
+        toast('Лайк добавлен', 'heart');
+      }
+      await renderMods(); await renderMine();
+    };
+  });
+
+  document.querySelectorAll('[data-copy]').forEach(b => {
+    b.onclick = async () => {
+      const id = b.dataset.copy;
+      const snap = await getDoc(doc(db, 'mods', id));
+      if (!snap.exists()) return;
+      const m = snap.data();
+      const text = `[${m.title}] (${m.ai})\nАвтор: ${m.author}\n\n${m.text}`;
+      try { await navigator.clipboard.writeText(text); toast('Скопировано', 'copy'); }
+      catch {
+        const ta = document.createElement('textarea');
+        ta.value = text; document.body.appendChild(ta); ta.select();
+        document.execCommand('copy'); ta.remove(); toast('Скопировано', 'copy');
+      }
+    };
+  });
+
+  document.querySelectorAll('[data-del]').forEach(b => {
+    b.onclick = async () => {
+      if (!confirm('Удалить этот мод?')) return;
+      await deleteDoc(doc(db, 'mods', b.dataset.del));
+      await renderMods(); await renderMine();
+      toast('Мод удалён', 'trash-2');
+    };
+  });
+
+  document.querySelectorAll('[data-comment]').forEach(b => {
+    b.onclick = async () => {
+      const id = b.dataset.comment;
+      const input = document.getElementById('comment-input-' + id);
+      if (!input) return;
+      const text = input.value.trim();
+      if (!text) return toast('Введите комментарий', 'alert-circle');
+      await updateDoc(doc(db, 'mods', id), {
+        comments: arrayUnion({ author: currentUser.name, text, created: Date.now() })
+      });
+      input.value = '';
+      toast('Комментарий добавлен', 'check-circle');
+      await renderMods(); await renderMine();
+    };
+  });
+
+  document.querySelectorAll('[id^="comment-input-"]').forEach(inp => {
+    inp.addEventListener('keydown', e => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        const id = inp.id.replace('comment-input-', '');
+        const btn = document.querySelector(`[data-comment="${id}"]`);
+        if (btn) btn.click();
+      }
+    });
+  });
+}
+
+/* ============ ПУБЛИКАЦИЯ ============ */
+document.getElementById('publishBtn').addEventListener('click', async () => {
+  const raw = document.getElementById('modText').value.trim();
+  const ai = document.getElementById('modAI').value;
+  if (!raw) return toast('Введите текст мода', 'alert-circle');
+  const btn = document.getElementById('publishBtn');
+  btn.disabled = true; btn.innerHTML = '<i data-feather="loader"></i> Перевод и публикация...';
+  refreshIcons();
+  const translated = await translateToEnglish(raw);
+  const title = translated.length > 40 ? translated.slice(0, 40).trim() + '...' : translated;
+  await addDoc(modsCol, {
+    title, text: translated, original: raw, ai,
+    author: currentUser.name, likes: 0, likedBy: [], comments: [],
+    created: Date.now()
+  });
+  document.getElementById('modText').value = '';
+  btn.disabled = false; btn.innerHTML = '<i data-feather="send"></i> Опубликовать мод';
+  refreshIcons();
+  toast('Мод опубликован', 'check-circle');
+  document.querySelector('.sidebar button[data-tab="mods"]').click();
+  await renderMods(); await renderMine();
+});
+
+/* ============ СТАРТ ============ */
+(async () => {
+  await restoreSession();
+  await initApp();
+  refreshIcons();
+})();
+</script>
+</body>
+</html>
